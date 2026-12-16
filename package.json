@@ -1,0 +1,36 @@
+{
+  "name": "pk-test-data-filler",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension for developers and QA: fill web forms with realistic fake Pakistani test data.",
+  "keywords": [
+    "chrome-extension",
+    "form-filler",
+    "test-data",
+    "fake-data",
+    "qa",
+    "pakistan",
+    "cnic",
+    "manifest-v3"
+  ],
+  "homepage": "https://github.com/asimcreative/pk-test-data-filler#readme",
+  "bugs": {
+    "url": "https://github.com/asimcreative/pk-test-data-filler/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/pk-test-data-filler.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Muhammad Asim Saleem",
+    "url": "https://www.asimsaleem.dev"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}
