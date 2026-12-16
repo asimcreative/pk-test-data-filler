@@ -182,11 +182,374 @@
     return null;
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Values for a field                                                  */
+  /* ------------------------------------------------------------------ */
+
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const pad = (n) => String(n).padStart(2, '0');
+
+  /** Text near the field that hints at the expected format. */
+  function hintText(el, d) {
+    return `${d.placeholder} ${d.label} ${d.title} ${el.getAttribute('aria-describedby') ? describedBy(el) : ''}`.toLowerCase();
+  }
+
+  function describedBy(el) {
+    return el.getAttribute('aria-describedby').split(/\s+/)
+      .map((id) => el.ownerDocument.getElementById(id)?.textContent ?? '')
+      .join(' ');
+  }
+
+  function formatDob(persona, hint) {
+    const [y, m, d] = persona.dob.split('-');
+    const usOrder = /mm\s*[-/.]\s*dd\s*[-/.]\s*yyyy/.test(hint);
+    const isoOrder = /yyyy\s*[-/.]\s*mm\s*[-/.]\s*dd/.test(hint);
+    const sep = (hint.match(/(?:dd|mm|yyyy)\s*([-/.])/) || [])[1] || '/';
+    if (isoOrder) return [`${y}${sep}${m}${sep}${d}`];
+    if (usOrder) return [`${m}${sep}${d}${sep}${y}`];
+    return [`${d}${sep}${m}${sep}${y}`, `${d}-${m}-${y}`, persona.dob];
+  }
+
+  /**
+   * Ordered list of acceptable values for a text-like field. The first one
+   * that fits the field's maxlength and pattern is used.
+   */
+  function candidatesFor(kind, persona, el, d, context = {}) {
+    const hint = hintText(el, d);
+    const digitsOnly = /without dash|no dash|digits only|only digits|numbers only|without hyphen|\b\d{11,13}\b|x{11,13}/.test(hint.replace(/\s+/g, ' '));
+    switch (kind) {
+      case 'firstName': return [persona.firstName];
+      case 'lastName': return [persona.lastName];
+      case 'fullName': return [persona.fullName];
+      case 'fatherName': return [persona.fatherName];
+      case 'username': return [persona.username];
+      case 'email': return [persona.email];
+      case 'password': return [persona.password];
+      case 'company': return [persona.company];
+      case 'city': return [persona.city];
+      case 'province': return [persona.province];
+      case 'postalCode': return [persona.postalCode];
+      case 'country': return /nationality/.test(normalise(`${d.name} ${d.id} ${d.label}`)) ? ['Pakistani', 'Pakistan'] : ['Pakistan'];
+      case 'gender': return [persona.gender === 'male' ? 'Male' : 'Female'];
+      case 'address': return context.hasAddress2 ? [persona.addressLine1, persona.address] : [persona.address, persona.addressLine1];
+      case 'address2': return [persona.addressLine2];
+      case 'iban': return /\s/.test(d.placeholder) ? [persona.ibanDisplay, persona.iban] : [persona.iban, persona.ibanDisplay];
+      case 'dob': return el.type === 'date' ? [persona.dob] : formatDob(persona, hint);
+      case 'cnic': {
+        const dashed = persona.cnic;
+        const plain = dashed.replace(/-/g, '');
+        return digitsOnly ? [plain, dashed] : [dashed, plain];
+      }
+      case 'phone': {
+        const local = persona.mobile.replace('-', '');
+        const forms = [persona.mobile, local, persona.mobileIntl, persona.mobileIntl.slice(1), local.slice(1)];
+        if (/\+\s*92|^\s*92/.test(d.placeholder) || /\+92|country code/.test(hint)) {
+          return [persona.mobileIntl, persona.mobileIntl.slice(1), persona.mobile, local];
+        }
+        if (/\b03\d{9}\b|x{11}/.test(hint) || digitsOnly) return [local, ...forms];
+        return forms;
+      }
+      default: return [];
+    }
+  }
+
+  /** Respects maxlength and pattern so the browser's own validation passes. */
+  function fits(el, value) {
+    if (typeof value !== 'string' || value === '') return false;
+    if (el.maxLength > 0 && value.length > el.maxLength) return false;
+    const pattern = el.getAttribute('pattern');
+    if (pattern) {
+      let re;
+      try { re = new RegExp(`^(?:${pattern})$`, 'v'); } catch {
+        try { re = new RegExp(`^(?:${pattern})$`, 'u'); } catch { re = null; }
+      }
+      if (re && !re.test(value)) return false;
+    }
+    return true;
+  }
+
+  function chooseValue(el, candidates) {
+    return candidates.find((value) => fits(el, value)) ?? null;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* <select> and radio matching                                         */
+  /* ------------------------------------------------------------------ */
+
+  function optionCandidates(kind, persona, el, d) {
+    const hay = normalise(`${d.name} ${d.id} ${d.label} ${d.placeholder}`);
+    if (kind === 'dob') {
+      const [y, m, day] = persona.dob.split('-').map(Number);
+      if (/\b(day|dd)\b/.test(hay)) return [String(day), pad(day)];
+      if (/\b(month|mm)\b/.test(hay)) return [MONTHS[m - 1], MONTHS[m - 1].slice(0, 3), String(m), pad(m)];
+      if (/\b(year|yyyy|yy)\b/.test(hay)) return [String(y)];
+      return [persona.dob];
+    }
+    if (kind === 'province') return [persona.province, ...(persona.provinceAliases || [])];
+    if (kind === 'country') return ['Pakistan', 'Pakistani', 'PK', 'PAK', '+92', '92'];
+    if (kind === 'gender') {
+      return persona.gender === 'male' ? ['Male', 'M', 'Man', 'Mr'] : ['Female', 'F', 'Woman', 'Ms', 'Mrs'];
+    }
+    return candidatesFor(kind, persona, el, d);
+  }
+
+  function scoreText(text, candidate, rank) {
+    const t = normalise(text);
+    const c = normalise(candidate);
+    if (!t || !c) return 0;
+    if (t === c) return 1000 - rank;
+    if (c.length > 2 && t.startsWith(c)) return 500 - rank;
+    if (c.length > 2 && ` ${t} `.includes(` ${c} `)) return 250 - rank;
+    return 0;
+  }
+
+  /**
+   * Picks the best matching <option> for a list of candidate values.
+   * @returns {HTMLOptionElement | null}
+   */
+  function matchOption(select, candidates) {
+    const options = [...select.options].filter((o) => !o.disabled && o.value !== ''
+      && !/^\s*(select|choose|please|--|-)/i.test(o.textContent));
+    let best = null;
+    let bestScore = 0;
+    candidates.forEach((candidate, rank) => {
+      for (const option of options) {
+        const score = Math.max(scoreText(option.textContent, candidate, rank), scoreText(option.value, candidate, rank) - 1);
+        if (score > bestScore) {
+          best = option;
+          bestScore = score;
+        }
+      }
+    });
+    return best;
+  }
+
+  function radioLabel(radio) {
+    return `${radio.value} ${labelText(radio)} ${radio.getAttribute('aria-label') || ''}`;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Writing values the way frameworks expect                            */
+  /* ------------------------------------------------------------------ */
+
+  function nativeSetter(el) {
+    const view = el.ownerDocument.defaultView;
+    const proto = el instanceof view.HTMLTextAreaElement ? view.HTMLTextAreaElement.prototype
+      : el instanceof view.HTMLSelectElement ? view.HTMLSelectElement.prototype
+        : view.HTMLInputElement.prototype;
+    return Object.getOwnPropertyDescriptor(proto, 'value').set;
+  }
+
+  function fire(el, type) {
+    el.dispatchEvent(new el.ownerDocument.defaultView.Event(type, { bubbles: true }));
+  }
+
+  /**
+   * Sets a value through the native setter (so React's value tracker sees a
+   * change) and dispatches input + change, plus focus/blur for validators.
+   */
+  function setValue(el, value) {
+    el.focus?.({ preventScroll: true });
+    nativeSetter(el).call(el, value);
+    fire(el, 'input');
+    fire(el, 'change');
+    el.blur?.();
+  }
+
+  function highlight(el) {
+    const { outline, outlineOffset, transition } = el.style;
+    el.style.transition = 'outline-color 0.4s';
+    el.style.outline = '2px solid #00dca0';
+    el.style.outlineOffset = '1px';
+    setTimeout(() => {
+      el.style.outline = outline;
+      el.style.outlineOffset = outlineOffset;
+      el.style.transition = transition;
+    }, 1600);
+  }
+
+  function hasValue(el) {
+    if (el.type === 'radio') {
+      const group = el.form ? el.form.elements.namedItem(el.name) : null;
+      return group && 'value' in group ? group.value !== '' : el.checked;
+    }
+    if (el.tagName === 'SELECT') return el.selectedIndex > 0 && el.value !== '';
+    return el.value.trim() !== '';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Finding fields                                                      */
+  /* ------------------------------------------------------------------ */
+
+  /** All form controls under root, including inside open shadow roots. */
+  function collectFields(root) {
+    const found = [...root.querySelectorAll('input, select, textarea')];
+    for (const host of root.querySelectorAll('*')) {
+      if (host.shadowRoot) found.push(...collectFields(host.shadowRoot));
+    }
+    return found;
+  }
+
+  function isVisible(el) {
+    if (typeof el.checkVisibility === 'function') {
+      return el.checkVisibility({ visibilityProperty: true });
+    }
+    return true;
+  }
+
+  function deepActiveElement(doc) {
+    let active = doc.activeElement;
+    while (active && active.shadowRoot && active.shadowRoot.activeElement) active = active.shadowRoot.activeElement;
+    return active;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Public actions                                                      */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Fills every recognised field. Never submits.
+   * @param {object} persona - from generators.generatePersona()
+   * @param {{ onlyEmpty?: boolean, highlight?: boolean, scope?: 'document' | 'focused-form', includeHidden?: boolean }} [options]
+   * @returns {{ filled: number, found: number, kinds: string[] }}
+   */
+  function fillForm(persona, options = {}) {
+    const opts = { onlyEmpty: false, highlight: true, scope: 'document', includeHidden: false, ...options };
+    const doc = document;
+    const previouslyFocused = deepActiveElement(doc);
+
+    let root = doc;
+    if (opts.scope === 'focused-form' && previouslyFocused && previouslyFocused !== doc.body) {
+      root = previouslyFocused.form || previouslyFocused.closest('form') || doc;
+    }
+
+    const fields = collectFields(root)
+      .filter((el) => !el.disabled && !el.readOnly && (opts.includeHidden || isVisible(el)))
+      .map((el) => {
+        const d = describe(el);
+        return { el, d, kind: classify(d) };
+      })
+      .filter((f) => f.kind);
+
+    const context = { hasAddress2: fields.some((f) => f.kind === 'address2') };
+    const doneRadioGroups = new Set();
+    const kinds = [];
+
+    for (const { el, d, kind } of fields) {
+      if (opts.onlyEmpty && hasValue(el)) continue;
+
+      if (el.type === 'radio') {
+        const groupKey = `${el.form ? 'f' : 'd'}:${el.name}`;
+        if (doneRadioGroups.has(groupKey)) continue;
+        doneRadioGroups.add(groupKey);
+        const scope = el.form || root;
+        const group = [...scope.querySelectorAll('input[type="radio"]')].filter((r) => r.name === el.name && !r.disabled);
+        const wanted = optionCandidates(kind, persona, el, d);
+        let best = null;
+        let bestScore = 0;
+        wanted.forEach((candidate, rank) => {
+          for (const radio of group) {
+            const words = radioLabel(radio);
+            const score = Math.max(scoreText(radio.value, candidate, rank), scoreText(labelText(radio), candidate, rank), scoreText(words, candidate, rank) - 2);
+            if (score > bestScore) { best = radio; bestScore = score; }
+          }
+        });
+        if (best) {
+          if (!best.checked) best.click();
+          if (opts.highlight) highlight(best);
+          kinds.push(kind);
+        }
+        continue;
+      }
+
+      if (el.tagName === 'SELECT') {
+        const option = matchOption(el, optionCandidates(kind, persona, el, d));
+        if (!option) continue;
+        el.focus?.({ preventScroll: true });
+        nativeSetter(el).call(el, option.value);
+        fire(el, 'input');
+        fire(el, 'change');
+        el.blur?.();
+      } else {
+        const value = chooseValue(el, candidatesFor(kind, persona, el, d, context));
+        if (value == null) continue;
+        setValue(el, value);
+      }
+      if (opts.highlight) highlight(el);
+      kinds.push(kind);
+    }
+
+    if (previouslyFocused && previouslyFocused !== doc.body && previouslyFocused.focus) {
+      previouslyFocused.focus({ preventScroll: true });
+    }
+    return { filled: kinds.length, found: fields.length, kinds };
+  }
+
+  /**
+   * Inserts one value into the focused field (context menu "Insert test value").
+   * Replaces a selection, or inserts at the caret if the field already has text.
+   * @param {string} kind - e.g. 'cnic', 'phone', 'email', 'fullName', 'address', 'iban'
+   * @param {object} persona
+   * @returns {{ ok: boolean, kind?: string, value?: string, reason?: string }}
+   */
+  function insertValue(kind, persona) {
+    const el = deepActiveElement(document);
+    if (!el || el === document.body || el === document.documentElement) {
+      return { ok: false, reason: 'Click into a text field first.' };
+    }
+
+    if (el.isContentEditable) {
+      const value = candidatesFor(kind, persona, el, describe(el))[0];
+      document.execCommand('insertText', false, value);
+      return { ok: true, kind, value };
+    }
+
+    if (!el.matches('input, textarea, select') || el.disabled || el.readOnly) {
+      return { ok: false, reason: 'The focused element is not an editable field.' };
+    }
+
+    const d = describe(el);
+    if (el.tagName === 'SELECT') {
+      const option = matchOption(el, optionCandidates(kind, persona, el, d));
+      if (!option) return { ok: false, reason: 'No matching option in this list.' };
+      nativeSetter(el).call(el, option.value);
+      fire(el, 'input');
+      fire(el, 'change');
+      return { ok: true, kind, value: option.value };
+    }
+
+    const candidates = candidatesFor(kind, persona, el, d);
+    const value = chooseValue(el, candidates) ?? candidates[0];
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const replaceAll = !el.value || start == null || (start === 0 && end === el.value.length);
+
+    if (!replaceAll) {
+      try {
+        el.setRangeText(value, start, end, 'end');
+        fire(el, 'input');
+        fire(el, 'change');
+        return { ok: true, kind, value };
+      } catch {
+        // email/number inputs do not support selection APIs; replace instead.
+      }
+    }
+    nativeSetter(el).call(el, value);
+    fire(el, 'input');
+    fire(el, 'change');
+    return { ok: true, kind, value };
+  }
+
   globalThis.__pkTestDataFiller = {
     version: 1,
     KINDS,
     normalise,
     describe,
     classify,
+    candidatesFor,
+    matchOption,
+    fits,
+    fillForm,
+    insertValue,
   };
 })();

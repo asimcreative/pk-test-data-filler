@@ -141,6 +141,7 @@ export function generateAddress(rng, cityName) {
     city: city.name,
     province: province.name,
     provinceKey: city.province,
+    provinceAliases: [...province.aliases],
     postalCode,
     country: 'Pakistan',
     fullAddress: `${line1}, ${line2}, ${city.name} ${postalCode}, ${province.name}, Pakistan`,
