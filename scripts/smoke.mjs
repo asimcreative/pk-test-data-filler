@@ -52,11 +52,13 @@ if (!executablePath) {
 }
 
 const results = [];
+const started = Date.now();
+const stamp = () => `[${((Date.now() - started) / 1000).toFixed(1)}s]`;
 async function step(name, fn) {
   try {
     await fn();
     results.push({ name, ok: true });
-    console.log(`  ok   ${name}`);
+    console.log(`  ok   ${name} ${stamp()}`);
   } catch (error) {
     results.push({ name, ok: false });
     console.log(`  FAIL ${name}\n       ${error.message.split('\n').slice(0, 4).join('\n       ')}`);
@@ -85,6 +87,16 @@ const TEST_FORM = `<!doctype html><html><head><title>Signup</title>
   document.addEventListener('input', () => window.inputEvents++);
   document.getElementById('signup').addEventListener('submit', (e) => { e.preventDefault(); document.body.dataset.submitted = 'yes'; });
 </script></body></html>`;
+
+/** Closing a persistent context with an extension can stall in headless mode; don't wait forever. */
+async function closeQuietly(context) {
+  let timer;
+  await Promise.race([
+    context.close().catch(() => {}),
+    new Promise((resolve) => { timer = setTimeout(resolve, 10000); }),
+  ]);
+  clearTimeout(timer);
+}
 
 async function launch(extPath, profileDir) {
   const context = await chromium.launchPersistentContext(profileDir, {
@@ -213,7 +225,7 @@ try {
   });
 
   await options.screenshot({ path: path.join(shotsDir, 'options-light.png'), fullPage: true });
-  await context.close();
+  await closeQuietly(context);
 
   /* ---------------- Part 2: filling a real page ---------------- */
   console.log('\nTest copy with host access (content script on a live page):');
@@ -303,7 +315,7 @@ try {
     assert.equal(await page.inputValue('[name=captcha]'), persona.cnic);
   });
 
-  await second.context.close();
+  await closeQuietly(second.context);
 } finally {
   await rm(tmp, { recursive: true, force: true }).catch(() => {});
 }
