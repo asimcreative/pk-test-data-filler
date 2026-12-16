@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PK Test Data Filler</title>
+  <link rel="stylesheet" href="../ui/common.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="popup-header">
+      <img src="../icons/icon32.png" width="28" height="28" alt="">
+      <div class="popup-title">
+        <h1>PK Test Data Filler</h1>
+        <p>Fake Pakistani data for testing forms</p>
+      </div>
+      <button type="button" class="icon-btn" id="open-options" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </header>
+
+    <div class="controls">
+      <fieldset class="segmented" id="gender">
+        <legend>Gender</legend>
+        <input type="radio" name="gender" id="g-random" value="random">
+        <label for="g-random">Random</label>
+        <input type="radio" name="gender" id="g-male" value="male">
+        <label for="g-male">Male</label>
+        <input type="radio" name="gender" id="g-female" value="female">
+        <label for="g-female">Female</label>
+      </fieldset>
+      <button type="button" class="btn" id="regenerate" title="Generate a new persona">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        Regenerate
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-block" id="fill">Fill this form</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section class="card persona" aria-labelledby="persona-name">
+      <div class="persona-head">
+        <div class="avatar" id="avatar" aria-hidden="true"></div>
+        <div class="persona-title">
+          <h2 id="persona-name"></h2>
+          <p id="persona-meta"></p>
+        </div>
+        <button type="button" class="icon-btn" id="copy-json" aria-label="Copy persona as JSON" title="Copy persona as JSON">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
+        </button>
+      </div>
+      <dl class="fields" id="fields"></dl>
+      <form class="seed" id="seed-form">
+        <label for="seed">Seed</label>
+        <input type="text" id="seed" autocomplete="off" spellcheck="false" maxlength="40"
+               aria-describedby="seed-help" title="Same seed, gender and day give the same persona">
+        <button type="submit" class="btn btn-sm">Load</button>
+      </form>
+      <p class="seed-help" id="seed-help">Share the seed in a bug report to reproduce this persona.</p>
+    </section>
+
+    <p class="note">
+      <strong>Fake data for test environments only.</strong>
+      CNICs and IBANs are random, format-valid numbers that may match real ones by chance.
+      Locale: Pakistan (en-PK). Emails use the reserved example.com and example.pk domains.
+    </p>
+
+    <footer class="app-footer">
+      Developed by <a href="https://www.asimsaleem.dev" target="_blank" rel="noopener" data-external>Asim Saleem</a>
+    </footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
