@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "PK Test Data Filler",
+  "short_name": "PK Test Data",
+  "version": "1.0.0",
+  "description": "Fill web forms with realistic, fake Pakistani test data: names, CNIC, mobile, address, IBAN and more. For developers and QA.",
+  "author": "Muhammad Asim Saleem",
+  "homepage_url": "https://github.com/asimcreative/pk-test-data-filler",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "PK Test Data Filler",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "permissions": ["activeTab", "scripting", "contextMenus", "storage"],
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Open PK Test Data Filler"
+    }
+  }
+}
