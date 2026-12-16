@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<body>
+  <!-- Naming styles from common frameworks and hand-written forms. -->
+  <form id="signup" action="/register" method="post">
+    <label for="fn">First name</label>
+    <input id="fn" name="first_name" type="text">
+
+    <label>Last name <input name="lastName" type="text"></label>
+
+    <span id="father-label">Father's / Husband's Name</span>
+    <input name="guardian" aria-labelledby="father-label">
+
+    <input name="txtCNIC" placeholder="XXXXX-XXXXXXX-X" maxlength="15">
+
+    <label for="mobile">Mobile number</label>
+    <input id="mobile" name="contact[mobile]" type="tel" placeholder="03XX-XXXXXXX">
+
+    <input name="user[email]" type="email" placeholder="you@example.com">
+
+    <label for="dob">Date of birth</label>
+    <input id="dob" name="dob" type="date">
+
+    <fieldset>
+      <legend>Gender</legend>
+      <label><input type="radio" name="gender" value="M"> Male</label>
+      <label><input type="radio" name="gender" value="F"> Female</label>
+    </fieldset>
+
+    <label for="addr1">Address line 1</label>
+    <input id="addr1" name="address1">
+    <label for="addr2">Address line 2</label>
+    <input id="addr2" name="address2">
+
+    <label for="city">City</label>
+    <select id="city" name="city">
+      <option value="">Select city</option>
+      <option value="khi">Karachi</option>
+      <option value="lhr">Lahore</option>
+      <option value="isb">Islamabad</option>
+      <option value="mux">Multan</option>
+      <option value="pew">Peshawar</option>
+      <option value="uet">Quetta</option>
+    </select>
+
+    <label for="province">Province</label>
+    <select id="province" name="province">
+      <option value="">--</option>
+      <option value="PB">Punjab</option>
+      <option value="SD">Sindh</option>
+      <option value="KPK">KPK</option>
+      <option value="BL">Balochistan</option>
+      <option value="ICT">Islamabad (ICT)</option>
+      <option value="GB">Gilgit-Baltistan</option>
+    </select>
+
+    <input name="zip" placeholder="Postal code">
+    <input name="companyName" placeholder="Company">
+    <input name="iban" placeholder="PKxx XXXX ...">
+    <input name="password" type="password">
+    <input name="password_confirmation" type="password">
+    <input name="username" autocomplete="username">
+
+    <!-- Must be left alone -->
+    <input type="hidden" name="csrf_token" value="abc123">
+    <input name="captcha" placeholder="Enter captcha">
+    <input name="otp" autocomplete="one-time-code">
+    <input type="checkbox" name="terms" id="terms"><label for="terms">I agree</label>
+    <input name="notes" placeholder="Anything else?">
+    <button type="submit">Create account</button>
+  </form>
+
+  <form id="checkout">
+    <input autocomplete="shipping given-name" name="a1">
+    <input autocomplete="shipping family-name" name="a2">
+    <input autocomplete="section-ship tel" name="a3">
+    <input autocomplete="billing postal-code" name="a4">
+    <input autocomplete="address-level1" name="a5">
+    <input autocomplete="organization" name="a6">
+    <input name="fullName" placeholder="Full name">
+    <textarea name="shipping_address" placeholder="Street address"></textarea>
+    <input name="phone" maxlength="11">
+    <input name="nic" pattern="\d{13}" placeholder="13 digits without dashes">
+  </form>
+</body>
+</html>
