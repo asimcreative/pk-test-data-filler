@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PK Test Data Filler - Settings</title>
+  <link rel="stylesheet" href="../ui/common.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="options">
+    <header class="options-header">
+      <img src="../icons/icon48.png" width="40" height="40" alt="">
+      <div>
+        <h1>PK Test Data Filler</h1>
+        <p>Settings are saved automatically and sync with your browser profile.</p>
+      </div>
+    </header>
+
+    <section class="card panel warning" aria-labelledby="about-title">
+      <h2 id="about-title">About the data</h2>
+      <p>Everything this extension produces is <strong>fake</strong> and meant for development and QA environments only.</p>
+      <ul>
+        <li>CNICs and IBANs are randomly generated, format-valid values. They can coincidentally match a real person or account, so never use them outside test systems.</li>
+        <li>IBANs use the made-up bank code <code>TEST</code> with correct mod-97 check digits.</li>
+        <li>Emails only use the reserved domains <code>example.com</code> and <code>example.pk</code>.</li>
+        <li>Forms are never submitted automatically.</li>
+      </ul>
+    </section>
+
+    <section class="card panel" aria-labelledby="persona-title">
+      <h2 id="persona-title">Persona</h2>
+      <div class="setting">
+        <div class="setting-text">
+          <span class="label" id="gender-label">Default gender</span>
+          <p class="setting-help">Used for new personas. The CNIC's last digit always matches the gender (odd for male, even for female).</p>
+        </div>
+        <fieldset class="segmented setting-control" aria-labelledby="gender-label">
+          <legend>Default gender</legend>
+          <input type="radio" name="gender" id="g-random" value="random">
+          <label for="g-random">Random</label>
+          <input type="radio" name="gender" id="g-male" value="male">
+          <label for="g-male">Male</label>
+          <input type="radio" name="gender" id="g-female" value="female">
+          <label for="g-female">Female</label>
+        </fieldset>
+      </div>
+      <div class="setting">
+        <div class="setting-text">
+          <label for="email-domain">Email domain</label>
+          <p class="setting-help">Only reserved test domains are offered, so generated emails never reach a real inbox.</p>
+        </div>
+        <select id="email-domain" class="setting-control">
+          <option value="random">Mix of both</option>
+          <option value="example.com">example.com</option>
+          <option value="example.pk">example.pk</option>
+        </select>
+      </div>
+      <div class="setting">
+        <div class="setting-text">
+          <label for="password-length">Password length</label>
+          <p class="setting-help">12 to 64 characters, always with upper and lower case letters, digits and symbols.</p>
+        </div>
+        <input type="number" id="password-length" class="setting-control" min="12" max="64" step="1" aria-describedby="password-hint">
+      </div>
+      <p class="hint" id="password-hint" aria-live="polite"></p>
+    </section>
+
+    <section class="card panel" aria-labelledby="filling-title">
+      <h2 id="filling-title">Filling</h2>
+      <div class="setting">
+        <div class="setting-text">
+          <label for="only-empty">Only fill empty fields</label>
+          <p class="setting-help">Keep anything already typed into the form.</p>
+        </div>
+        <input type="checkbox" class="switch" id="only-empty">
+      </div>
+      <div class="setting">
+        <div class="setting-text">
+          <label for="highlight">Highlight filled fields</label>
+          <p class="setting-help">Briefly outlines each field that received a value.</p>
+        </div>
+        <input type="checkbox" class="switch" id="highlight">
+      </div>
+      <div class="setting">
+        <div class="setting-text">
+          <label for="new-each-fill">New persona for every right-click fill</label>
+          <p class="setting-help">Off: the right-click menu reuses the persona shown in the popup until you regenerate it.</p>
+        </div>
+        <input type="checkbox" class="switch" id="new-each-fill">
+      </div>
+    </section>
+
+    <section class="card panel" aria-labelledby="shortcut-title">
+      <h2 id="shortcut-title">Keyboard shortcut</h2>
+      <p class="setting-help">Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> to open the popup.
+        <button type="button" class="btn-link" id="open-shortcuts">Change shortcut</button></p>
+    </section>
+
+    <footer class="app-footer">
+      Developed by <a href="https://www.asimsaleem.dev" target="_blank" rel="noopener" data-external>Asim Saleem</a>
+      <span aria-hidden="true">&middot;</span>
+      <a href="https://github.com/asimcreative/pk-test-data-filler" target="_blank" rel="noopener" data-external>Source on GitHub</a>
+      <span aria-hidden="true">&middot;</span>
+      <span id="version"></span>
+    </footer>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
