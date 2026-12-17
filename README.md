@@ -1,8 +1,14 @@
 # PK Test Data Filler
 
+PK Test Data Filler is a free, open-source Chrome extension for developers and QA engineers that fills web forms with realistic, fake Pakistani test data (names, CNIC, mobile numbers, addresses, IBAN) in one click. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev). No more typing `Test Test`, `12345-1234567-1` and `0300-0000000` into every signup, checkout and KYC form.
+
+**Install:** `git clone https://github.com/asimcreative/pk-test-data-filler.git`, then load the `extension` folder unpacked ([steps below](#install)). It is not on the Chrome Web Store yet.
+
 [![CI](https://github.com/asimcreative/pk-test-data-filler/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pk-test-data-filler/actions/workflows/ci.yml)
 
-Fill web forms with **realistic, fake Pakistani test data** in one click. Built for developers and QA engineers who are tired of typing `Test Test`, `12345-1234567-1` and `0300-0000000` into every signup, checkout and KYC form.
+| Popup, light theme | Popup, dark theme |
+| --- | --- |
+| ![PK Test Data Filler popup in light theme showing a generated persona with CNIC, mobile, address and IBAN, and the Fill this form button](docs/popup-light.png) | ![PK Test Data Filler popup in dark theme](docs/popup-dark.png) |
 
 Works in Google Chrome, Microsoft Edge, Brave and other Chromium browsers (Manifest V3).
 
@@ -32,15 +38,13 @@ Works in Google Chrome, Microsoft Edge, Brave and other Chromium browsers (Manif
 
 ## Screenshots
 
-No image files are committed yet; here is what you will see.
+The images at the top are the real popup, rendered from `extension/popup/popup.html` with the unpacked extension loaded in Chromium. Other parts of the UI:
 
-- **Popup:** a header with the emerald form-and-check icon and *PK Test Data Filler*. Below it a *Random / Male / Female* switch and a *Regenerate* button, then a wide emerald *Fill this form* button with a status line underneath (*Filled 10 fields as Ayesha Khan. Nothing was submitted.*). The persona card shows round initials, the name and *Female · 26 years · Multan, Punjab*, followed by rows for Full name, Father's name, CNIC, Mobile (with a small network tag such as *Ufone*), Email, Date of birth (with age), Address, City, Province, Postal code, Company, IBAN, Username and Password, each with a copy button. At the bottom of the card is the editable *Seed* field with *Load*, then a grey note that the data is fake, and the footer *Developed by Asim Saleem*.
-- **Dark theme:** the same layout on a near-black green background with bright emerald accents.
 - **Right-click menu** on any text field: *Fill this form with test data* and *Insert test value* with a submenu.
 - **After filling:** each filled field briefly gets an emerald outline, and the popup reports how many fields were filled (from the right-click menu, the toolbar icon shows a green badge with the count instead).
 - **Options page:** cards for *About the data* (the fake-data warning), *Persona* (default gender, email domain, password length), *Filling* (only empty fields, highlight, new persona for every right-click fill) and *Keyboard shortcut*.
 
-`npm run smoke` saves real screenshots (popup in both themes, options page and a filled test form) to `dist/smoke/`.
+`npm run smoke` saves screenshots (popup in both themes, options page and a filled test form) to `dist/smoke/`.
 
 ## Install
 
@@ -88,6 +92,32 @@ No host permissions, no content scripts that run automatically, no access to you
 - It reads a page's form fields only at the moment you ask it to fill them and never sends anything anywhere.
 
 Full details in [PRIVACY.md](PRIVACY.md).
+
+## FAQ
+
+### Is the generated CNIC, mobile number or IBAN real?
+
+No. Every value is generated locally and is fake, but format-valid: CNICs follow `XXXXX-XXXXXXX-X` with a matching province and gender digit, mobiles use real network prefixes, and IBANs use the bank code `TEST` with correct mod-97 check digits. A generated value may still match a real one by chance, so use it only in test environments.
+
+### What data does the extension read, and does it send anything?
+
+It reads a page's form fields only when you click the toolbar button or a menu item, so it can fill them. It never submits a form, makes no network requests, has no analytics and stores only your settings and the current persona in `chrome.storage`.
+
+### How do I install it from GitHub?
+
+It is not on the Chrome Web Store yet. Clone or download this repository, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `extension` folder. Full steps are in [Install](#install).
+
+### Is there a keyboard shortcut?
+
+`Alt+Shift+F` opens the popup. You can change it at `chrome://extensions/shortcuts`; the options page links there.
+
+### Which browsers are supported?
+
+Google Chrome, Microsoft Edge, Brave and other Chromium browsers, version 111 or newer (Manifest V3). Firefox and Safari are not supported.
+
+### Does it work with React, Vue or Angular forms?
+
+Yes. Values are set through the native input setter and `input` and `change` events are dispatched, so framework-controlled forms register them.
 
 ## Development
 
