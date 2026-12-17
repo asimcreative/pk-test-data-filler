@@ -1,5 +1,7 @@
 # PK Test Data Filler
 
+[![CI](https://github.com/asimcreative/pk-test-data-filler/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/pk-test-data-filler/actions/workflows/ci.yml)
+
 Fill web forms with **realistic, fake Pakistani test data** in one click. Built
 for developers and QA engineers who are tired of typing `Test Test`,
 `12345-1234567-1` and `0300-0000000` into every signup, checkout and KYC form.
@@ -137,7 +139,7 @@ Full details in [PRIVACY.md](PRIVACY.md).
 
 ## Development
 
-Requirements: Node.js 20 or newer.
+Requirements: Node.js 22 or newer.
 
 ```bash
 npm install        # dev tools only: jsdom (tests), sharp (icons), playwright-core (smoke test)
