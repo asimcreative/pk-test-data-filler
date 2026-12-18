@@ -201,6 +201,14 @@ describe('individual generators', () => {
     assert.equal(Math.max(...ages), MAX_AGE);
   });
 
+  it('generateDob stays within the age range on 29 February', () => {
+    const leapDay = new Date(2028, 1, 29);
+    const youngest = generateDob({ int: (min, max) => max }, leapDay);
+    const oldest = generateDob({ int: (min) => min }, leapDay);
+    assert.deepEqual([youngest.dob, youngest.age], ['2010-02-28', MIN_AGE]);
+    assert.deepEqual([oldest.dob, oldest.age], ['1962-03-01', MAX_AGE]);
+  });
+
   it('generatePassword clamps length to 12-64', () => {
     assert.equal(generatePassword(rng, 4).length, 12);
     assert.equal(generatePassword(rng, 24).length, 24);

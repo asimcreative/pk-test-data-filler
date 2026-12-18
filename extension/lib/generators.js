@@ -167,6 +167,13 @@ export function generateIban(rng) {
 }
 
 const pad = (n) => String(n).padStart(2, '0');
+
+/** The same day `years` earlier; 29 February becomes 28 February in a common year. */
+function yearsBefore(date, years) {
+  const year = date.getFullYear() - years;
+  const lastDay = new Date(year, date.getMonth() + 1, 0).getDate();
+  return new Date(year, date.getMonth(), Math.min(date.getDate(), lastDay));
+}
 const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 /**
@@ -178,8 +185,9 @@ const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getD
 export function generateDob(rng, today = new Date()) {
   const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   // Latest: exactly MIN_AGE today. Earliest: the day after turning MAX_AGE + 1.
-  const latest = new Date(base.getFullYear() - MIN_AGE, base.getMonth(), base.getDate());
-  const earliest = new Date(base.getFullYear() - MAX_AGE - 1, base.getMonth(), base.getDate() + 1);
+  const latest = yearsBefore(base, MIN_AGE);
+  const turned = yearsBefore(base, MAX_AGE + 1);
+  const earliest = new Date(turned.getFullYear(), turned.getMonth(), turned.getDate() + 1);
   const span = Math.round((latest - earliest) / 86400000);
   const date = new Date(earliest.getFullYear(), earliest.getMonth(), earliest.getDate() + rng.int(0, span));
   const dob = isoDate(date);
