@@ -99,6 +99,14 @@ describe('classify: fields that must be left alone', () => {
     { name: 'message', tag: 'textarea' },
     { type: 'date', name: 'appointment' },
     { type: 'radio', name: 'plan' },
+    { name: 'middle_name' },
+    { name: 'mname' },
+    { label: "Mother's name" },
+    { name: 'spouseName' },
+    { label: 'Next of kin name' },
+    { name: 'bank_name' },
+    { label: 'Name of school' },
+    { name: 'project_name' },
     {},
   ];
   for (const attrs of ignored) {

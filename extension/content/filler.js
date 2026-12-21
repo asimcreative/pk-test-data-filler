@@ -53,6 +53,12 @@
   const SKIP = /\b(captcha|otp|one time|verification code|coupon|promo|voucher|search|query|q|cvv|cvc|credit card|debit card|card ?holder|expiry|amount|quantity|qty)\b/;
 
   /**
+   * Names of someone or something else. Only the generic "name" rule would match
+   * them, and the applicant's full name is the wrong value.
+   */
+  const OTHER_NAME = /\b(middle ?name|m ?name|mother|spouse|wife|child|son|daughter|kin|nominee|reference|bank|branch|school|college|university|course|project|product|file|domain|host ?name|event|pet)\b/;
+
+  /**
    * Keyword rules on the normalised name/id/label/placeholder text. Order
    * matters: more specific rules come first ("email address" is an email,
    * "father name" is not the applicant's name).
@@ -174,6 +180,7 @@
     for (const [kind, pattern] of RULES) {
       if (pattern.test(haystack)) {
         if (type === 'date' && kind !== 'dob') continue;
+        if (kind === 'fullName' && OTHER_NAME.test(haystack)) return null;
         return kind;
       }
     }
