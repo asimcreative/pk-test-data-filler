@@ -253,9 +253,11 @@
     }
   }
 
-  /** Respects maxlength and pattern so the browser's own validation passes. */
+  /** Respects type, maxlength and pattern so the browser's own validation passes. */
   function fits(el, value) {
     if (typeof value !== 'string' || value === '') return false;
+    // A number input turns "35202-1234567-1" or "+92300..." into an empty value.
+    if (el.type === 'number' && !/^\d+$/.test(value)) return false;
     if (el.maxLength > 0 && value.length > el.maxLength) return false;
     const pattern = el.getAttribute('pattern');
     if (pattern) {

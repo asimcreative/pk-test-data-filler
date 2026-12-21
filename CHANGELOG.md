@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- CNIC and mobile fields built as `<input type="number">` stayed empty but were counted as filled, because a number input rejects dashes and `+`. They now get plain digits, and a number field that fits no value is left alone.
 - Date of birth: on 29 February the generator could produce a 17-year-old (born 1 March, 18 years earlier), below the promised minimum age of 18. Dates that fall on 29 February in a common year now move back to 28 February instead of forward to 1 March.
 
 ## [1.0.0] - 2026-12-16

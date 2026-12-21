@@ -161,6 +161,21 @@ describe('format adaptation', () => {
     assert.equal(document.querySelector('[name=phone]').value, p.mobile.replace('-', ''), 'maxlength 11');
   });
 
+  it('uses plain digits in number inputs, which reject dashes and "+"', () => {
+    const { api, document } = loadFiller(`<form>
+      <label>CNIC <input type="number" name="cnic"></label>
+      <label>Mobile <input type="number" name="mobile" placeholder="+92"></label>
+      <label>Postal code <input type="number" name="zip"></label>
+      <label>City <input type="number" name="city"></label></form>`);
+    const p = persona();
+    const result = api.fillForm(p, { highlight: false });
+    assert.equal(document.querySelector('[name=cnic]').value, p.cnic.replaceAll('-', ''));
+    assert.equal(document.querySelector('[name=mobile]').value, p.mobileIntl.slice(1));
+    assert.equal(document.querySelector('[name=zip]').value, p.postalCode);
+    assert.equal(document.querySelector('[name=city]').value, '');
+    assert.equal(result.filled, 3, 'a field that takes no value is not counted');
+  });
+
   it('uses +92 format when the placeholder shows it', () => {
     const { api, document } = loadFiller('<input name="phone" placeholder="+92 3XX XXXXXXX">');
     const p = persona();
