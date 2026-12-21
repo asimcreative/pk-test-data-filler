@@ -1,6 +1,6 @@
 {
   "name": "pk-test-data-filler",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Chrome extension for developers and QA: fill web forms with realistic fake Pakistani test data.",
   "keywords": [
