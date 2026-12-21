@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PK Test Data Filler",
   "short_name": "PK Test Data",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Fill web forms with realistic, fake Pakistani test data: names, CNIC, mobile, address, IBAN and more. For developers and QA.",
   "author": "Muhammad Asim Saleem",
   "homepage_url": "https://github.com/asimcreative/pk-test-data-filler",
