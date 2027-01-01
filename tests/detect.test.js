@@ -107,6 +107,12 @@ describe('classify: fields that must be left alone', () => {
     { name: 'bank_name' },
     { label: 'Name of school' },
     { name: 'project_name' },
+    { label: "Mother's first name" },
+    { name: 'spouse_last_name' },
+    { name: 'nomineeFirstName' },
+    { label: 'Next of kin surname' },
+    { name: 'child[first_name]' },
+    { label: 'Reference 1 last name' },
     {},
   ];
   for (const attrs of ignored) {

@@ -59,6 +59,12 @@
   const OTHER_NAME = /\b(middle ?name|m ?name|mother|spouse|wife|child|son|daughter|kin|nominee|reference|bank|branch|school|college|university|course|project|product|file|domain|host ?name|event|pet)\b/;
 
   /**
+   * Other people. Their first and last names are not the applicant's either.
+   * Narrower than OTHER_NAME so that "event[first_name]" is still filled.
+   */
+  const OTHER_PERSON = /\b(mother|spouse|wife|child|son|daughter|kin|nominee|reference)\b/;
+
+  /**
    * Keyword rules on the normalised name/id/label/placeholder text. Order
    * matters: more specific rules come first ("email address" is an email,
    * "father name" is not the applicant's name).
@@ -181,6 +187,7 @@
       if (pattern.test(haystack)) {
         if (type === 'date' && kind !== 'dob') continue;
         if (kind === 'fullName' && OTHER_NAME.test(haystack)) return null;
+        if ((kind === 'firstName' || kind === 'lastName') && OTHER_PERSON.test(haystack)) return null;
         return kind;
       }
     }

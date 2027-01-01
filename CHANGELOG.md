@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- First and last name fields of another person, such as "Mother's first name", "spouse_last_name" or "nomineeFirstName", were filled with the applicant's name. Like the full name fields fixed in 1.0.1, they are now left alone.
+
 ## [1.0.1] - 2026-12-21
 
 ### Fixed
